@@ -3,9 +3,8 @@ import LandingPage from './components/LandingPage';
 import AuthModal from './components/AuthModal';
 import Dashboard from './components/Dashboard';
 import AdminStats from './components/AdminStats';
+import { API_BASE_URL } from './config/api';
 
-// Normalise is_staff / is_superuser : gère les cas où l'API renvoie
-// un booléen (true/false) ou une chaîne ("true"/"false") selon le serializer Django.
 function isAdminUser(userData) {
   const isStaff = userData?.is_staff;
   const isSuperuser = userData?.is_superuser;
@@ -19,7 +18,7 @@ export default function App() {
 
   // 1. Enregistrement automatique de la visite
   useEffect(() => {
-    fetch('http://localhost:8000/api/track-visit/', {
+    fetch(`${API_BASE_URL}/track-visit/`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ path: window.location.pathname }),
@@ -36,10 +35,8 @@ export default function App() {
         const parsedUser = JSON.parse(savedUserInfo);
         setUser(parsedUser);
 
-        // 🔍 Debug : vérifie dans la console ce que contient réellement l'objet utilisateur
         console.debug('[Auth] Utilisateur restauré depuis localStorage :', parsedUser);
 
-        // Redirection automatique vers Admin ou Dashboard selon le rôle
         if (isAdminUser(parsedUser)) {
           setCurrentView('admin');
         } else {
@@ -56,10 +53,8 @@ export default function App() {
   const handleLoginSuccess = (userData) => {
     setUser(userData);
 
-    // 🔍 Debug : vérifie dans la console ce que renvoie réellement le backend au login
     console.debug('[Auth] Utilisateur reçu après connexion :', userData);
 
-    // Si c'est un compte admin / staff Django -> Vue Admin
     if (isAdminUser(userData)) {
       setCurrentView('admin');
     } else {

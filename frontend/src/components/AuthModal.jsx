@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Terminal, Lock, Mail, Eye, EyeOff, ArrowLeft, Shield, AlertCircle } from 'lucide-react';
 import { useGoogleLogin } from '@react-oauth/google';
 import axios from 'axios';
+import { API_BASE_URL } from '../config/api';
 
 export default function AuthModal({ onBack, onLoginSuccess }) {
   const [isLogin, setIsLogin] = useState(true);
@@ -26,8 +27,8 @@ export default function AuthModal({ onBack, onLoginSuccess }) {
 
     try {
       const endpoint = isLogin 
-        ? 'http://localhost:8000/api/auth/custom-login/' 
-        : 'http://localhost:8000/api/auth/register/';
+        ? `${API_BASE_URL}/auth/custom-login/` 
+        : `${API_BASE_URL}/auth/register/`;
 
       const payload = isLogin 
         ? { username: formData.username, password: formData.password } 
@@ -38,7 +39,7 @@ export default function AuthModal({ onBack, onLoginSuccess }) {
       const { token, key, user } = response.data;
       const authToken = token || key;
 
-      let userData = user;
+      const userData = user;
 
       if (authToken) {
         localStorage.setItem('authToken', authToken);
@@ -65,7 +66,7 @@ export default function AuthModal({ onBack, onLoginSuccess }) {
       setErrorMessage('');
       setLoading(true);
       try {
-        const response = await axios.post('http://localhost:8000/api/auth/google/', {
+        const response = await axios.post(`${API_BASE_URL}/auth/google/`, {
           access_token: tokenResponse.access_token,
         });
 
@@ -97,6 +98,7 @@ export default function AuthModal({ onBack, onLoginSuccess }) {
       
       <div className="max-w-7xl mx-auto w-full flex items-center justify-between">
         <button 
+          type="button"
           onClick={onBack}
           className="inline-flex items-center gap-2 text-xs font-mono text-slate-400 hover:text-slate-200 transition-colors"
         >
