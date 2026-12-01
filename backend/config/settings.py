@@ -25,9 +25,13 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-ye-w8(3$gu6vu49($)0@gnw6ozk7vo(9h=pmm8x*-xw-*hbu%9'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-ALLOWED_HOSTS = []
+raw_hosts = os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1")
+ALLOWED_HOSTS = [h.strip() for h in raw_hosts.split(",") if h.strip()]
+
+if "devinterview-backend.onrender.com" not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append("devinterview-backend.onrender.com")
 
 
 # Application definition
