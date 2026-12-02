@@ -1,23 +1,20 @@
-version: '3.8'
-
 services:
-  # --- 1. Backend Django (avec SQLite) ---
   backend:
     build: ./backend
     container_name: devinterview_backend
     restart: always
-    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate --noinput && python manage.py runserver 0.0.0.0:8000"
     volumes:
-      - ./backend:/app  # Persiste votre fichier db.sqlite3 et votre code en local
+      - ./backend:/app
     ports:
       - "8000:8000"
 
-  # --- 2. Frontend React / Nginx ---
   frontend:
     build:
       context: ./frontend
       args:
         - VITE_API_URL=http://localhost:8000
+        - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
     container_name: devinterview_frontend
     restart: always
     ports:

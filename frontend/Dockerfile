@@ -5,15 +5,19 @@ WORKDIR /app
 
 # Copie des fichiers de dépendances
 COPY package*.json ./
-RUN npm install
+RUN npm ci || npm install
 
-# Copie du code source et build
+# Copie du code source
 COPY . .
 
-# Variable d'environnement pour l'API
+# Variables d'environnement injectées au moment du build Vite
 ARG VITE_API_URL=http://localhost:8000
 ENV VITE_API_URL=$VITE_API_URL
 
+ARG VITE_GOOGLE_CLIENT_ID=
+ENV VITE_GOOGLE_CLIENT_ID=$VITE_GOOGLE_CLIENT_ID
+
+# Compilation de l'application (génère le dossier /app/dist)
 RUN npm run build
 
 # --- Étape 2 : Serveur Nginx léger ---
